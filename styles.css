@@ -98,3 +98,30 @@ select.input-field-box {
     @apply text-lg sm:text-xl;
 }
 
+
+
+.classroom-footer{width:100%;padding:12px 10px;display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:6px 18px;color:#46576d;background:#fffffff2;text-align:center;font:normal 12px/1.55 'Noto Sans KR',sans-serif;z-index:4}
+.classroom-footer nav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.classroom-footer nav a{font-weight:600;color:#254c5e;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #e98a2a;outline-offset:3px}
+h1,h2,h3,button,p,label{word-break:keep-all;overflow-wrap:anywhere}
+input,textarea,button,select{max-width:100%}button{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.chapter-art{display:block;width:min(240px,60%);height:auto;margin:0 auto 18px}
+
+body{min-height:100dvh;background:radial-gradient(ellipse at 20% 5%,#fff1cd,transparent 46%),#f0f7f1}
+#login-view,#config-view{min-height:calc(100dvh - 100px)}
+#login-view>div,#config-view>div{box-shadow:0 12px 54px #18452c13;border:1px solid #cdded1;max-width:520px}
+#login-view h1,#config-view h1{color:#123d35}
+#login-view .space-y-6>*+*{margin-top:16px}
+#login-view .bg-blue-50{background:#f2f8f5;border-color:#379884}
+#login-view .bg-blue-50 p{color:#1c5e52}
+#login-view .text-5xl{display:none}
+#login-view .mb-8{margin-bottom:16px}
+#login-view input{background:#f3f7f5;border:1px solid #bfd7cb;border-radius:10px;padding:10px 14px}
+body .bg-amber-500{background:#14685b}
+.session-end{display:block;background:#fff;border:1px solid #739690;padding:8px 15px;border-radius:12px;margin:6px auto 12px;font-weight:bold;color:#275d55}
+[hidden]{display:none!important}
+@media(max-width:550px){#login-view>div{padding:18px}#login-view h1{font-size:24px}.chapter-art{width:142px;margin-bottom:10px}#step-navigation>div{flex-wrap:wrap;justify-content:center}#step-navigation .text-gray-300{display:none}#step-navigation button{min-width:38px;min-height:40px}}
+
+.resume-option:not([hidden]){display:flex;align-items:center;gap:8px;min-height:40px;margin-block:0 8px;font-size:14px}.resume-option input{width:20px;height:20px}

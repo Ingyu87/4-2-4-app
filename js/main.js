@@ -1,31 +1,18 @@
 import { userNickname, setUserNickname, currentUserJourney, currentArticleData, currentArticleId, setCurrentUserJourney, setCurrentArticleData, setCurrentArticleId } from './config.js';
-import { checkSafety } from './api.js';
-import { loadStateFromLocal, saveStateToLocal } from './storage.js';
+
+import { clearReading, loadStateFromLocal, saveStateToLocal } from './storage.js';
 import { showView, showStep, showLoading, hideLoading, showModal, closeModal, showHint, updateNavigationBar } from './ui.js';
 import { handleGenerateContent, handlePreReadSubmit, handleDuringReadSubmit, handleAdjustmentSubmit, handlePostReadSubmit, addQuestionField } from './activities.js';
 import { buildFeedbackSummaryView as originalBuildFeedbackSummaryView, handleGetAllFeedback, handleEditStep } from './feedback.js';
 import { buildReport, downloadReport } from './report.js';
 
-function handleSafetyApiError(status) {
-    let message = "안전성 검사 시스템 연결에 실패했습니다. 잠시 후 다시 시도해주세요.";
-    if (status === "ERROR:API_KEY_EXPIRED") {
-        message = "API 키가 만료되었습니다. 관리자에게 문의해주세요.";
-    } else if (status === "ERROR:API_KEY_INVALID") {
-        message = "API 키가 유효하지 않습니다. 관리자에게 문의해주세요.";
-    } else if (status === "ERROR:MODEL_NOT_FOUND") {
-        message = "현재 설정된 AI 모델을 찾을 수 없습니다. 잠시 후 다시 시도해주세요.";
-    }
-    showModal("시스템 오류", message);
-}
-
-function initializeApp() {
-    const savedNickname = localStorage.getItem('userNickname');
-    if (savedNickname) {
-        setUserNickname(savedNickname);
-        loadStateFromLocal();
-    } else {
-        showView("login-view");
-    }
+function initializeApp(){
+    showView('login-view');
+    document.querySelector('.resume-option').hidden=!sessionStorage.getItem('read:owner');
+    document.getElementById('end-session').onclick=()=>{
+        if(confirm('이 기기에 저장된 읽기 활동을 지우고 끝낼까요?')){clearReading();location.reload();}
+    };
+    document.getElementById('practice-text').onclick=()=>handleGenerateContent(true);
 }
 
 function initAdjustmentRadios() {
@@ -54,20 +41,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        showLoading("번호를 검토 중입니다...");
-        const safetyResult = await checkSafety(nickname);
-        hideLoading();
-        if (typeof safetyResult === "string" && (safetyResult.startsWith("ERROR:") || safetyResult.includes("API 오류") || safetyResult.includes("모델"))) {
-            handleSafetyApiError(safetyResult);
-            return;
-        }
-        if (safetyResult !== "SAFE") {
-            showModal("부적절한 내용", `입력한 번호에 부적절한 단어가 포함되어 있습니다. 수정 후 다시 시도해주세요. (사유: ${safetyResult.replace("UNSAFE: ", "")})`);
-            return;
-        }
-
+        if(!/^[1-9][0-9]{0,2}$/.test(nickname)){showModal('번호 확인','1부터 999까지 숫자로 입력해 주세요.');return;}
+        if(!document.getElementById('own-device').checked||sessionStorage.getItem('read:owner')!==nickname)clearReading();
+        sessionStorage.setItem('read:owner',nickname);
         setUserNickname(nickname);
-        localStorage.setItem('userNickname', nickname);
+        document.getElementById('end-session').hidden=false;
         loadStateFromLocal();
     });
 
@@ -113,7 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
 
     document.getElementById("restart-button-report").addEventListener("click", () => {
-        localStorage.clear();
+        clearReading();
+        sessionStorage.setItem("read:owner",userNickname);
         setCurrentUserJourney({});
         setCurrentArticleData(null);
         setCurrentArticleId(null);

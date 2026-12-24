@@ -1,12 +1,12 @@
-import { currentUserJourney, currentArticleData, currentArticleId, setCurrentUserJourney, setCurrentArticleData, setCurrentArticleId } from './config.js';
+import { userNickname, currentUserJourney, currentArticleData, currentArticleId, setCurrentUserJourney, setCurrentArticleData, setCurrentArticleId } from './config.js';
 import { showResumeModal, repopulateUiForResume, showStep, showView, showModal } from './ui.js';
 
 // 로컬 저장소 로드
 export async function loadStateFromLocal() {
     try {
-        const journeyData = localStorage.getItem('readingQuestJourney');
-        const articleData = localStorage.getItem('readingQuestArticle');
-        const lastStep = localStorage.getItem('readingQuestLastStep');
+        const journeyData = sessionStorage.getItem(key('readingQuestJourney'));
+        const articleData = sessionStorage.getItem(key('readingQuestArticle'));
+        const lastStep = sessionStorage.getItem(key('readingQuestLastStep'));
 
         if (journeyData && articleData && lastStep) {
             const journey = JSON.parse(journeyData);
@@ -24,7 +24,7 @@ export async function loadStateFromLocal() {
                 showStep(lastStep);
             } else {
                 console.log("이전 활동 삭제");
-                localStorage.clear();
+                clearReading();
                 showView("config-view");
             }
         } else {
@@ -32,7 +32,7 @@ export async function loadStateFromLocal() {
         }
     } catch (error) {
         console.error("로컬 저장소 로드 오류:", error);
-        localStorage.clear();
+        clearReading();
         showView("config-view");
     }
 }
@@ -40,9 +40,9 @@ export async function loadStateFromLocal() {
 // 로컬 저장소 저장
 export function saveStateToLocal(lastStepId) {
     try {
-        localStorage.setItem('readingQuestJourney', JSON.stringify(currentUserJourney));
-        localStorage.setItem('readingQuestArticle', JSON.stringify(currentArticleData));
-        localStorage.setItem('readingQuestLastStep', lastStepId);
+        sessionStorage.setItem(key('readingQuestJourney'), JSON.stringify(currentUserJourney));
+        sessionStorage.setItem(key('readingQuestArticle'), JSON.stringify(currentArticleData));
+        sessionStorage.setItem(key('readingQuestLastStep'), lastStepId);
         console.log("활동 저장됨:", lastStepId);
     } catch (error) {
         console.error("로컬 저장소 저장 오류:", error);
@@ -50,3 +50,9 @@ export function saveStateToLocal(lastStepId) {
     }
 }
 
+
+function key(field){return 'read:'+userNickname+':'+field;}
+export function clearReading(){
+    for (const item of Object.keys(sessionStorage)) if(item.startsWith('read:'))sessionStorage.removeItem(item);
+    for (const item of ['readingQuestJourney','readingQuestArticle','readingQuestLastStep','userNickname']) localStorage.removeItem(item);
+}

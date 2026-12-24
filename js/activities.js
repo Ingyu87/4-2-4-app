@@ -16,9 +16,9 @@ function isSafetyApiError(status) {
 function showSafetyApiErrorModal(status) {
     let message = "안전성 검사 시스템 연결에 실패했습니다. 잠시 후 다시 시도해주세요.";
     if (status === "ERROR:API_KEY_EXPIRED") {
-        message = "설정된 Gemini API 키가 만료되었습니다. 새 API 키를 입력한 뒤 다시 시도해주세요.";
+        message = "설정된 AI 키가 만료되었습니다. 새 API 키를 입력한 뒤 다시 시도해주세요.";
     } else if (status === "ERROR:API_KEY_INVALID") {
-        message = "Gemini API 키가 유효하지 않습니다. API 키를 확인한 뒤 다시 시도해주세요.";
+        message = "AI 키가 유효하지 않습니다. API 키를 확인한 뒤 다시 시도해주세요.";
     } else if (status === "ERROR:MODEL_NOT_FOUND") {
         message = "현재 설정된 AI 모델을 찾을 수 없습니다. 앱에서 자동으로 대체 모델을 시도하도록 수정되었습니다. 새로고침 후 다시 시도해주세요.";
     }
@@ -405,10 +405,11 @@ export async function handlePostReadSubmit() {
 }
 
 // 글 생성 핸들러
-export async function handleGenerateContent() {
-    localStorage.clear();
+export async function handleGenerateContent(practice=false) {
+    practice=practice===true;
+    sessionStorage.setItem("read:mode",practice?"practice":"ai");
 
-    const type = document.getElementById("article-type").value;
+    const type = practice ? "설명하는 글" : document.getElementById("article-type").value;
     const difficulty = document.getElementById("article-difficulty").value;
     const topic = document.getElementById("article-topic").value; 
 
@@ -431,7 +432,10 @@ export async function handleGenerateContent() {
     showLoading("AI가 글을 만들고 있어요...");
 
     try {
-        const textData = await generateText(type, topic);
+        const textData = practice ? {
+            title:'비가 그친 뒤에도 숲에서 빗소리가 나는 까닭',
+            body:'비가 그쳤어요. 운동장에는 햇볕이 드는데 숲에서는 아직도 빗방울 떨어지는 소리가 나요. 숲 위에서만 비가 오는 걸까요?\n\n비가 내리면 먼저 나뭇잎이 물방울을 받아요. 일부는 줄기를 따라 흐르고 일부는 잎 위에 머물지요. 비가 멎어도 잎 위의 물방울은 한동안 남아요.\n\n바람이 잎을 흔들면 물방울이 낮은 잎으로 떨어져요. 다른 물방울과 만나 무거워지면 땅까지 떨어져요. 그래서 숲에서는 비가 그친 뒤에도 한동안 빗소리를 들을 수 있답니다.'
+        } : await generateText(type, topic);
 
         // 랜덤 ID 생성
         const newArticleId = 'article_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -460,7 +464,7 @@ export async function handleGenerateContent() {
     } catch (error) {
         console.error("콘텐츠 생성 오류:", error);
         hideLoading();
-        showModal("AI 생성 오류", "콘텐츠를 만드는 데 실패했습니다. 다시 시도해주세요.");
+        showModal("AI 생성 오류", "글을 만들지 못했어요. 예시 글을 읽거나 잠시 뒤 다시 시도해 주세요.");
         showView("config-view");
     }
 }

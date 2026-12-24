@@ -54,7 +54,7 @@ export function showResumeModal(title) {
     return new Promise((resolve) => {
         document.getElementById("modal-title").textContent = "활동 이어하기";
         document.getElementById("modal-body").innerHTML = `
-            <p>이전에 진행하던 '[${title}]' 활동이 있습니다.</p>
+            <p>이 탭에 저장한 활동이 있어요.</p>
             <p>이어서 하시겠습니까?</p>
             <div class="flex gap-4 mt-6">
                 <button id="resume-no" class="w-full px-6 py-3 bg-gray-100 text-gray-700 font-semibold rounded-full shadow-lg hover:bg-gray-200">아니요 (삭제)</button>

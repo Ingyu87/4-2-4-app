@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 글쓰기 교실</title>
+    <title>질문으로 독서하기</title>
     <!-- Tailwind CSS 로드 -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="utilities.css">
     <!-- html2canvas (PNG 보고서 생성용) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- CSS 파일 -->
@@ -62,19 +62,27 @@
         <!-- 1. 로그인 뷰 -->
         <div id="login-view" class="view flex items-center justify-center min-h-screen">
             <div class="w-full max-w-md text-center bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-gray-100">
-                <span class="text-5xl mb-4 block">👋</span>
-                <h1 class="text-3xl font-bold text-gray-800 mb-3">AI 글쓰기 교실</h1>
-                <p class="text-gray-600 mb-8">AI가 만들어주는 새로운 이야기로 글쓰기를 시작해봐요!</p>
+                <svg viewBox="0 0 280 92" class="chapter-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="140" cy="77" rx="108" ry="9" fill="#1e635c" opacity=".09"/>
+<path d="M59 15 Q91 8 139 28 Q186 8 221 15 L217 73 Q168 66 139 84 Q91 67 63 73Z" fill="#78c6af" stroke="#1b5555" stroke-width="4" stroke-linejoin="round"/>
+<path d="M66 9 Q103 6 139 24 Q177 6 214 9 L209 63 Q168 59 139 75 Q102 59 71 63Z" fill="#fff3ce" stroke="#1b5555" stroke-width="3"/>
+<path d="M139 24V75 M84 28L121 34 M84 39L121 45 M84 50L106 53" stroke="#53998f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="172" cy="39" r="14" fill="#ffbf54"/><path d="M177 57L197 51L231 15L217 3L185 38Z" fill="#ff8b69" stroke="#1b5555" stroke-width="3" stroke-linejoin="round"/>
+<path d="M177 57L195 51L185 40Z" fill="#fff5ed" stroke="#1b5555" stroke-width="3"/>
+<path d="M26 35L33 29L35 19L40 28L49 31L40 36L38 46L33 38Z M235 53L245 48L248 39L253 47L262 50L254 56L250 66L245 57Z" fill="#ffbc40"/></svg>
+                <h1 class="text-3xl font-bold text-gray-800 mb-3">질문으로 독서하기</h1>
+                <p class="text-gray-600 mb-8">읽기 전·중·후에 질문을 쓰고, 내 생각이 어떻게 바뀌었는지 보고서로 정리해요.</p>
                 
                 <div class="space-y-6">
                     <div>
-                        <label for="nickname-input" class="block text-left text-sm font-semibold text-gray-600 mb-1">번호</label>
-                        <input type="text" id="nickname-input" placeholder="번호를 입력하세요 (예: 2번)" class="w-full px-1 py-2 bg-transparent border-0 border-b-2 border-gray-200 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-amber-400 text-lg">
+                        <label for="nickname-input" class="block text-left text-sm font-semibold text-gray-600 mb-1">활동 번호 · 1~999 중 아무 숫자</label>
+                        <input type="text" id="nickname-input" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="예) 37" class="w-full px-1 py-2 bg-transparent border-0 border-b-2 border-gray-200 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-amber-400 text-lg">
                     </div>
                     <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
-                        <p class="text-sm text-blue-800 font-semibold mb-1">📌 안전한 AI 활용 약속</p>
-                        <p class="text-xs text-blue-700">안전한 AI 활용을 위해 비교육적인 글은 작성하지 않기로 약속해요.</p>
+                        <p class="text-sm text-blue-800 font-semibold mb-1">함께 쓰는 기기에서는</p>
+                        <p class="text-xs text-blue-700">이름과 연락처는 쓰지 않아요. 다 읽고 나면 ‘활동 끝내기’를 눌러 내 글을 지워요.</p>
                     </div>
+                    <label class="resume-option" hidden><input type="checkbox" id="own-device"> 내 기기에서만 지난 활동 이어하기</label>
                     <button id="login-button" class="w-full px-4 py-2.5 md:px-6 md:py-3 bg-amber-500 text-white font-semibold rounded-full shadow-lg hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 transition-all duration-200 ease-in-out hover:scale-105 hover:shadow-xl active:scale-95 text-base md:text-lg">활동 시작!</button>
                 </div>
             </div>
@@ -106,6 +114,8 @@
                         <input type="text" id="article-topic" class="w-full px-1 py-2 bg-transparent border-0 border-b-2 border-gray-200 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-amber-400 text-lg" placeholder="예) 우주, 바다, AI (비워두면 AI가 추천)">
                     </div>
                     
+                    <div class="mb-3 text-sm text-gray-600">AI로 읽으면 주제와 활동 글을 OpenAI에 보내요. 이름과 연락처는 적지 마세요.</div>
+                    <button type="button" id="practice-text" class="w-full rounded-xl py-3 mb-3 font-bold bg-emerald-100 text-emerald-900">예시 글로 혼자 읽기</button>
                     <button id="generate-button" class="w-full px-4 py-2.5 md:px-6 md:py-3 bg-amber-500 text-white font-semibold rounded-full shadow-lg hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 transition-all duration-200 ease-in-out hover:scale-105 hover:shadow-xl active:scale-95 text-base md:text-lg">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 11-8.486-4.95M19.071 16.071a5 5 0 01-4.95 8.486m-4.95-8.486l.99 1.714" />
@@ -309,5 +319,5 @@
 
     </div>
 
-</body>
+<button type="button" id="end-session" hidden class="session-end">활동 끝내기</button><footer class="classroom-footer"><span>© 2026 Ingyu's AI World. All rights reserved.</span><nav aria-label="서비스 안내"><a href="/terms.html" target="_blank" rel="noopener">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a><a href="/terms.html#school" target="_blank" rel="noopener">학운위 자료</a></nav></footer></body>
 </html>
