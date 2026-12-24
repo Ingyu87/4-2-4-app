@@ -4,6 +4,6 @@
   "description": "AI 글쓰기 교실",
   "scripts": {
     "build": "node build.js"
-  }
+  },
+  "type": "module"
 }
-

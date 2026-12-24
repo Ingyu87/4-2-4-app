@@ -125,3 +125,50 @@ body .bg-amber-500{background:#14685b}
 @media(max-width:550px){#login-view>div{padding:18px}#login-view h1{font-size:24px}.chapter-art{width:142px;margin-bottom:10px}#step-navigation>div{flex-wrap:wrap;justify-content:center}#step-navigation .text-gray-300{display:none}#step-navigation button{min-width:38px;min-height:40px}}
 
 .resume-option:not([hidden]){display:flex;align-items:center;gap:8px;min-height:40px;margin-block:0 8px;font-size:14px}.resume-option input{width:20px;height:20px}
+
+/* Full-width classroom */
+body{margin:0;padding:0;background:#f1f6ef}
+body>.container{width:100%;max-width:none;padding:0}
+#login-view{width:100%;min-height:0;align-items:stretch}
+#login-view>div{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-height:calc(100dvh - 47px);padding:0;width:100%;max-width:none;background:white;border:0;border-radius:0;box-shadow:none}
+.reading-cover,#login-view>div>.space-y-6{display:flex;flex-direction:column;padding:clamp(22px,3.4vw,66px);justify-content:center;min-width:0}
+.reading-cover{align-items:center;background:radial-gradient(100% 80% at 0 115%,#295549 31%,transparent 31.3%),radial-gradient(110% 85% at 100% 121%,#68a377 37%,transparent 37.3%),radial-gradient(80% 54% at 65% 115%,#aace8a 65%,transparent 65.3%),linear-gradient(#ffefc5,#fbf9e8 74%);padding-bottom:13vh}
+#login-view .chapter-art{width:92%;max-height:28dvh;margin:0 0 16px}
+#login-view h1{font-size:clamp(28px,3.5vw,75px);line-height:1.2;letter-spacing:-.045em;font-weight:900}
+#login-view .reading-cover p{font-size:clamp(17px,1.36vw,26px);line-height:1.6;text-wrap:balance;color:#365d47}
+.reading-cover ul{width:100%;display:flex;align-items:center;justify-content:center;gap:3%;color:#214737;font-weight:800;list-style:none;margin:15px 0 0;padding:0}
+.reading-cover li{padding:9px 2.6%;border-bottom:4px solid #d99c4d;font-size:clamp(15px,1.3vw,24px)}
+.reading-cover li+li{border-color:#88b383}.reading-cover li:last-child{border-color:#43817a}
+#login-view .space-y-6{text-align:left}
+#login-view .space-y-6 label:not(.resume-option){font-size:clamp(19px,1.8vw,34px);font-weight:800;line-height:1.4;margin:0 0 13px;color:#113d37}
+#login-view #nickname-input{padding:clamp(14px,1.4vw,30px);font-size:clamp(20px,1.6vw,36px);border-radius:16px}
+#login-view .bg-blue-50{padding:clamp(14px,1.4vw,30px);border-radius:15px;margin-top:22px}
+#login-view .bg-blue-50 p{font-size:clamp(16px,1.2vw,23px);line-height:1.7}
+#login-view #login-button{font-size:clamp(20px,1.55vw,28px);border-radius:16px;min-height:58px;margin-top:22px}
+body .view:not(#login-view){padding:clamp(8px,1.1vw,20px)}
+#config-view>div,#activity-view>div{width:100%;max-width:none;margin:0;box-shadow:none}
+#config-view>div>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(14px,2vw,42px);row-gap:18px;align-items:center}
+#config-view>div>div>*{margin:0}
+#config-view>div>div>div:nth-of-type(3),#config-view>div>div>div:nth-of-type(4){grid-column:1/-1}
+#config-view h1{font-size:clamp(22px,2vw,42px)}
+#step-navigation{max-width:none;padding-inline:12px}
+@media(min-width:900px){
+#step-2-duringread:not(.hidden){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:2vw}
+#step-2-duringread>*{grid-column:2;min-width:0}
+#step-2-duringread>div:first-child,#step-2-duringread>h2{grid-column:1/-1}
+#step-2-duringread #duringread-body{grid-column:1;grid-row:3/span 5;max-height:62dvh;overflow-y:auto;font-size:clamp(18px,1.3vw,25px);line-height:1.9;background:#fbf6e8}
+}
+@media(max-width:760px){
+#login-view>div{display:flex;flex-direction:column;min-height:calc(100dvh - 67px)}
+.reading-cover,#login-view>div>.space-y-6{padding:18px 15px;flex:auto}
+.reading-cover{padding-bottom:50px}
+#login-view .chapter-art{height:clamp(76px,14dvh,150px);margin-bottom:10px}
+#login-view .reading-cover p{font-size:15px;margin:0}
+#login-view .reading-cover ul{margin-top:4px}
+#login-view .reading-cover li{font-size:14px;padding:4px 9px}
+#login-view .space-y-6 label:not(.resume-option){font-size:16px;margin-bottom:8px}
+#login-view .bg-blue-50{padding:11px;margin-top:12px}
+#login-view .bg-blue-50 p{font-size:14px}
+#login-view #login-button{margin-top:12px;min-height:48px;font-size:18px}
+#config-view>div>div{grid-template-columns:minmax(0,1fr)}
+}

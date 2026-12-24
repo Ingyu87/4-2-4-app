@@ -11,7 +11,7 @@ export async function ask(input, json = false, image = false) {
   } : {
     model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', store:false,
     instructions: fixed + (json ? ' 지시된 키를 갖춘 JSON 객체만 출력하세요.' : ''),
-    input, max_output_tokens: 3400, ...(json ? {text:{format:{type:'json_object'}}} : {})
+    input:json?'요청한 형식의 JSON 객체 하나만 답하세요.\n'+input:input, max_output_tokens: 3400, ...(json ? {text:{format:{type:'json_object'}}} : {})
   };
   const host='https://api.openai.com/v1/';
   const response=await fetch(host+(image?'images/generations':'responses'),{
