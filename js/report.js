@@ -1,5 +1,6 @@
+import {escapeText} from './format.js'
 import { currentArticleId, currentArticleData, currentUserJourney, userNickname } from './config.js';
-import { getAIReportEvaluation } from './api.js';
+import { getAIReportEvaluation,local } from './api.js';
 import { showLoading, hideLoading, showModal } from './ui.js';
 
 // 보고서 내용 생성
@@ -11,7 +12,7 @@ export async function buildReport() {
     const content = document.getElementById("report-content");
     content.innerHTML = `<div class="text-center p-10">
         <div class="spinner !w-10 !h-10 mx-auto"></div>
-        <p class="text-lg font-semibold text-amber-700 mt-4">AI 선생님이 최종 보고서를 작성하는 중입니다...</p>
+        <p class="text-lg font-semibold text-amber-700 mt-4">독서 활동을 정리하고 있어요.</p>
     </div>`;
 
     const journey = currentUserJourney;
@@ -21,9 +22,9 @@ export async function buildReport() {
         const evaluationText = await getAIReportEvaluation(journey, currentArticleData.type);
         evaluationHtml = `
             <div class="report-section">
-                <h2 class="text-2xl font-bold mb-4">🤖 AI 선생님 종합 평가</h2>
+                <h2 class="text-2xl font-bold mb-4">${local()?'스스로 돌아보기':'AI와 돌아보기'}</h2>
                 <div class="prose max-w-none bg-blue-50 p-5 rounded-2xl text-base">
-                    ${evaluationText}
+                    ${escapeText(evaluationText)}
                 </div>
             </div>
         `;
@@ -31,23 +32,23 @@ export async function buildReport() {
         console.error("AI 평가 생성 실패:", error);
         evaluationHtml = `
             <div class="report-section">
-                <h2 class="text-2xl font-bold mb-4">🤖 AI 선생님 종합 평가</h2>
+                <h2 class="text-2xl font-bold mb-4">${local()?'스스로 돌아보기':'AI와 돌아보기'}</h2>
                 <p class="text-red-500">AI 종합 평가를 생성하는 데 실패했습니다. 나중에 다시 시도해주세요.</p>
             </div>
         `;
     }
 
     let html = `
-        <h1 class="text-3xl font-bold text-center mb-4">AI 글쓰기 교실 활동 보고서</h1>
-        <p class="text-center text-lg text-gray-600 mb-8">학생: ${userNickname}</p>
+        <h1 class="text-3xl font-bold text-center mb-4">질문으로 독서하기 활동 보고서</h1>
+        <p class="text-center text-lg text-gray-600 mb-8">활동 번호 ${userNickname}</p>
         
         ${evaluationHtml}
 
         <div id="report-article-section" class="report-section mt-12">
             <h2 class="text-2xl font-bold mb-4">1. 내가 읽은 글</h2>
-            <h3 class="text-xl font-bold mb-2">${journey.articleTitle}</h3>
+            <h3 class="text-xl font-bold mb-2">${escapeText(journey.articleTitle)}</h3>
             <div class="prose max-w-none bg-gray-50 p-5 rounded-2xl text-base">
-                ${journey.articleBody.split('\n\n').map(p => `<p>${p}</p>`).join('')}
+                ${journey.articleBody.split('\n\n').map(p => `<p>${escapeText(p)}</p>`).join('')}
             </div>
         </div>
 
@@ -69,7 +70,7 @@ export async function buildReport() {
         if (step) {
             html += `<div class="bg-white p-5 rounded-2xl shadow-lg mb-6">`;
             const stepTitle = (step.title) ? `${stepInfo.title}: ${step.title}` : stepInfo.title;
-            html += `<h3 class="text-xl font-bold text-gray-800 mb-4">${stepTitle}</h3>`;
+            html += `<h3 class="text-xl font-bold text-gray-800 mb-4">${escapeText(stepTitle)}</h3>`;
 
             if (stepInfo.key === 'adjustment') {
                 if (step.choice === 'no') {
@@ -87,18 +88,18 @@ export async function buildReport() {
                                 <tbody>
                                     <tr>
                                         <td class="border border-gray-300 px-4 py-3 bg-gray-50 font-semibold">수정 전 (v1)</td>
-                                        <td class="border border-gray-300 px-4 py-3">${step.solution_v1.replace(/\n/g, '<br>')}</td>
+                                        <td class="border border-gray-300 px-4 py-3">${escapeText(step.solution_v1).replace(/\n/g, '<br>')}</td>
                                     </tr>
                                     ${step.feedback ? `
                                     <tr>
                                         <td class="border border-gray-300 px-4 py-3 bg-amber-50 font-semibold">🤖 AI 피드백</td>
-                                        <td class="border border-gray-300 px-4 py-3 bg-amber-50">${step.feedback.replace(/\n/g, '<br>')}</td>
+                                        <td class="border border-gray-300 px-4 py-3 bg-amber-50">${escapeText(step.feedback).replace(/\n/g, '<br>')}</td>
                                     </tr>
                                     ` : ''}
                                     ${step.solution_v2 ? `
                                     <tr>
                                         <td class="border border-gray-300 px-4 py-3 bg-green-50 font-semibold">수정 후 (v2)</td>
-                                        <td class="border border-gray-300 px-4 py-3 bg-green-50">${step.solution_v2.replace(/\n/g, '<br>')}</td>
+                                        <td class="border border-gray-300 px-4 py-3 bg-green-50">${escapeText(step.solution_v2).replace(/\n/g, '<br>')}</td>
                                     </tr>
                                     ` : ''}
                                 </tbody>
@@ -119,18 +120,18 @@ export async function buildReport() {
                             <tbody>
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-3 bg-gray-50 font-semibold">수정 전 (v1)</td>
-                                    <td class="border border-gray-300 px-4 py-3">${step.note_v1.replace(/\n/g, '<br>')}</td>
+                                    <td class="border border-gray-300 px-4 py-3">${escapeText(step.note_v1).replace(/\n/g, '<br>')}</td>
                                 </tr>
                                 ${step.feedback ? `
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-3 bg-amber-50 font-semibold">🤖 AI 피드백</td>
-                                    <td class="border border-gray-300 px-4 py-3 bg-amber-50">${step.feedback.replace(/\n/g, '<br>')}</td>
+                                    <td class="border border-gray-300 px-4 py-3 bg-amber-50">${escapeText(step.feedback).replace(/\n/g, '<br>')}</td>
                                 </tr>
                                 ` : ''}
                                 ${step.note_v2 ? `
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-3 bg-green-50 font-semibold">수정 후 (v2)</td>
-                                    <td class="border border-gray-300 px-4 py-3 bg-green-50">${step.note_v2.replace(/\n/g, '<br>')}</td>
+                                    <td class="border border-gray-300 px-4 py-3 bg-green-50">${escapeText(step.note_v2).replace(/\n/g, '<br>')}</td>
                                 </tr>
                                 ` : ''}
                             </tbody>
@@ -151,18 +152,18 @@ export async function buildReport() {
                             <tbody>
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-3 bg-gray-50 font-semibold">수정 전 (v1)</td>
-                                    <td class="border border-gray-300 px-4 py-3">${v1_text.replace(/\n/g, '<br>')}</td>
+                                    <td class="border border-gray-300 px-4 py-3">${escapeText(v1_text).replace(/\n/g, '<br>')}</td>
                                 </tr>
                                 ${step.feedback ? `
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-3 bg-amber-50 font-semibold">🤖 AI 피드백</td>
-                                    <td class="border border-gray-300 px-4 py-3 bg-amber-50">${step.feedback.replace(/\n/g, '<br>')}</td>
+                                    <td class="border border-gray-300 px-4 py-3 bg-amber-50">${escapeText(step.feedback).replace(/\n/g, '<br>')}</td>
                                 </tr>
                                 ` : ''}
                                 ${step.v2 ? `
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-3 bg-green-50 font-semibold">수정 후 (v2)</td>
-                                    <td class="border border-gray-300 px-4 py-3 bg-green-50">${step.v2.replace(/\n/g, '<br>')}</td>
+                                    <td class="border border-gray-300 px-4 py-3 bg-green-50">${escapeText(step.v2).replace(/\n/g, '<br>')}</td>
                                 </tr>
                                 ` : ''}
                             </tbody>
@@ -289,4 +290,3 @@ async function downloadElementAsPNG(element, filename, loadingMessage) {
     }
     hideLoading();
 }
-

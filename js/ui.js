@@ -1,3 +1,4 @@
+import {escapeText} from './format.js'
 import { currentArticleData, currentUserJourney } from './config.js';
 import { addQuestionField } from './activities.js';
 
@@ -112,7 +113,7 @@ export function repopulateUiForResume(stepId) {
 
     // 2단계 (읽기 중) UI
     document.getElementById("duringread-title").textContent = article.title;
-    document.getElementById("duringread-body").innerHTML = article.body.split('\n\n').map(p => `<p>${p}</p>`).join('');
+    document.getElementById("duringread-body").innerHTML = article.body.split('\n\n').map(p => `<p>${escapeText(p)}</p>`).join('');
     const duringReadLabel = document.getElementById("duringread-label");
     const questionsContainer = document.getElementById("duringread-questions-container");
     
@@ -129,7 +130,6 @@ export function repopulateUiForResume(stepId) {
     if (journey.steps['during-read'] && journey.steps['during-read'].questions) {
         const savedQuestions = journey.steps['during-read'].questions;
         savedQuestions.forEach((q, idx) => {
-            questionCounter = idx + 1;
             addQuestionField();
             const lastItem = questionsContainer.lastElementChild;
             if (lastItem) {
@@ -280,7 +280,7 @@ export function showHint(stage) {
                 <p class="mb-2">제목과 주제를 보고 글의 내용을 예상해 보세요.</p>
                 <ul class="list-disc list-inside bg-gray-50 p-3 rounded-lg">
                     <li>이 제목과 비슷한 이야기를 읽어본 적이 있나요?</li>
-                    <li>이 글의 주제(${currentArticleData?.title || '...'})에 대해 알고 있는 것은 무엇인가요?</li>
+                    <li>이 글의 주제(${escapeText(currentArticleData?.title || '...')})에 대해 알고 있는 것은 무엇인가요?</li>
                 </ul>
             `;
         } else { 
@@ -288,7 +288,7 @@ export function showHint(stage) {
                 <p class="mb-2">글쓴이가 어떤 의견을 제시할지 예상해 보세요.</p>
                 <ul class="list-disc list-inside bg-gray-50 p-3 rounded-lg">
                     <li>제목을 보니 글쓴이는 어떤 주장을 할 것 같나요?</li>
-                    <li>이 주제(${currentArticleData?.title || '...'})에 대해 어떤 경험을 한 적이 있나요?</li>
+                    <li>이 주제(${escapeText(currentArticleData?.title || '...')})에 대해 어떤 경험을 한 적이 있나요?</li>
                     <li>나는 이 주제에 대해 평소 어떻게 생각했나요?</li>
                 </ul>
             `;
@@ -339,4 +339,3 @@ export function showHint(stage) {
     }
     showModal(title, message);
 }
-

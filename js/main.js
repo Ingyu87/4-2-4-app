@@ -1,3 +1,5 @@
+import {escapeText} from './format.js'
+import {finishLesson} from './pass.js'
 import { userNickname, setUserNickname, currentUserJourney, currentArticleData, currentArticleId, setCurrentUserJourney, setCurrentArticleData, setCurrentArticleId } from './config.js';
 
 import { clearReading, loadStateFromLocal, saveStateToLocal } from './storage.js';
@@ -10,7 +12,7 @@ function initializeApp(){
     showView('login-view');
     document.querySelector('.resume-option').hidden=!sessionStorage.getItem('read:owner');
     document.getElementById('end-session').onclick=()=>{
-        if(confirm('이 기기에 저장된 읽기 활동을 지우고 끝낼까요?')){clearReading();location.reload();}
+        if(confirm('이 기기에 저장된 읽기 활동을 지우고 끝낼까요?')){clearReading();finishLesson();location.reload();}
     };
     document.getElementById('practice-text').onclick=()=>handleGenerateContent(true);
 }
@@ -115,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (viewArticleButton || viewArticleInEditButton) {
             if (currentArticleData && currentArticleData.body) {
-                const articleHtml = currentArticleData.body.split('\n\n').map(p => `<p>${p}</p>`).join('');
+                const articleHtml = currentArticleData.body.split('\n\n').map(p => `<p>${escapeText(p)}</p>`).join('');
                 showModal(
                     `📖 ${currentArticleData.title}`, 
                     `<div class="prose max-w-none bg-gray-50 p-4 rounded-lg text-base max-h-60 overflow-y-auto">${articleHtml}</div>`

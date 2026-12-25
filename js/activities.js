@@ -40,7 +40,7 @@ export async function saveActivity(stage, text, details = {}) {
     if (safetyResult !== "SAFE") {
         // 안전성 검사 실패 시 즉시 모달 표시 (await로 모달이 완전히 표시될 때까지 대기)
         await new Promise((resolve) => {
-            showModal("부적절한 내용", `작성한 내용에 부적절한 단어가 포함되어 있습니다. 수정 후 다시 시도해주세요. (사유: ${safetyResult.replace("UNSAFE: ", "")})`);
+            showModal("부적절한 내용", `개인정보를 지우고 다시 제출해 주세요. (사유: ${safetyResult.replace("UNSAFE: ", "")})`);
             // 모달이 표시된 후 약간의 지연을 두어 사용자가 모달을 볼 수 있도록 함
             setTimeout(resolve, 100);
         });
@@ -59,7 +59,7 @@ export async function handlePreReadSubmit() {
         return;
     }
 
-    showLoading("내용을 검토하고 저장 중입니다...");
+    showLoading("이 탭에 글을 담고 있어요.");
     const safetyResult = await saveActivity("pre-read", note, { isRevision });
     hideLoading();
     if (safetyResult !== "SAFE") return;
@@ -194,7 +194,7 @@ export async function handleDuringReadSubmit() {
         return `[${typeLabel}] ${q.question}${q.answer ? `\n답: ${q.answer}` : ''}`;
     }).join('\n\n');
     
-    showLoading("내용을 검토하고 저장 중입니다...");
+    showLoading("이 탭에 글을 담고 있어요.");
     const safetyResult = await saveActivity("during-read", questionText, { isRevision });
     hideLoading();
     if (safetyResult !== "SAFE") return;
@@ -241,7 +241,7 @@ export async function handleAdjustmentSubmit() {
         return;
     }
 
-    showLoading("내용을 검토하고 저장 중입니다...");
+    showLoading("이 탭에 글을 담고 있어요.");
 
     if (adjustmentChoice.value === "yes") {
         const solution = document.getElementById("adjustment-solution").value;
@@ -314,7 +314,7 @@ export async function handlePostReadSubmit() {
         }
     }
 
-    showLoading("내용을 검토하고 저장 중입니다...");
+    showLoading("이 탭에 글을 담고 있어요.");
     const promises = [];
     const details = { isRevision };
     
@@ -335,7 +335,7 @@ export async function handlePostReadSubmit() {
         const errorMsg = [q1_safety, q2_safety, q3_safety].filter(s => s !== "SAFE").join(", ");
         // 안전성 검사 실패 시 즉시 모달 표시 (await로 모달이 완전히 표시될 때까지 대기)
         await new Promise((resolve) => {
-            showModal("부적절한 내용", `작성한 내용에 부적절한 단어가 포함되어 있습니다. 수정 후 다시 시도해주세요. (사유: ${errorMsg.replace("UNSAFE: ", "")})`);
+            showModal("부적절한 내용", `개인정보를 지우고 다시 제출해 주세요. (사유: ${errorMsg.replace("UNSAFE: ", "")})`);
             // 모달이 표시된 후 약간의 지연을 두어 사용자가 모달을 볼 수 있도록 함
             setTimeout(resolve, 100);
         });
@@ -346,7 +346,6 @@ export async function handlePostReadSubmit() {
     if (currentArticleData.type === '설명하는 글') {
         if (q1.trim() !== "") {
             if (!isRevision) {
-                promises.push(saveActivity("post-read", q1, { ...details, sub_stage: "summary", title: "글 요약하기" }));
                 currentUserJourney.steps['post-read-1'] = { title: "글 요약하기", v1: q1, feedback: null, v2: null };
             } else {
                 currentUserJourney.steps['post-read-1'] = { ...(currentUserJourney.steps['post-read-1'] || {}), v2: q1, title: "글 요약하기" };
@@ -354,7 +353,6 @@ export async function handlePostReadSubmit() {
         }
         if (q2.trim() !== "") {
             if (!isRevision) {
-                promises.push(saveActivity("post-read", q2, { ...details, sub_stage: "curiosity", title: "더 궁금한 점" }));
                 currentUserJourney.steps['post-read-2'] = { title: "더 궁금한 점", v1: q2, feedback: null, v2: null };
             } else {
                  currentUserJourney.steps['post-read-2'] = { ...(currentUserJourney.steps['post-read-2'] || {}), v2: q2, title: "더 궁금한 점" };
@@ -363,7 +361,6 @@ export async function handlePostReadSubmit() {
     } else { 
         if (q1.trim() !== "") {
             if (!isRevision) {
-                promises.push(saveActivity("post-read", q1, { ...details, sub_stage: "comparison", title: "글쓴이와 내 의견 비교하기" }));
                 currentUserJourney.steps['post-read-1'] = { title: "글쓴이와 내 의견 비교하기", v1: q1, feedback: null, v2: null };
             } else {
                 currentUserJourney.steps['post-read-1'] = { ...(currentUserJourney.steps['post-read-1'] || {}), v2: q1, title: "글쓴이와 내 의견 비교하기" };
@@ -371,7 +368,6 @@ export async function handlePostReadSubmit() {
         }
         if (q2.trim() !== "") {
             if (!isRevision) {
-                promises.push(saveActivity("post-read", q2, { ...details, sub_stage: "reflection", title: "생각의 변화/발전" }));
                 currentUserJourney.steps['post-read-2'] = { title: "생각의 변화/발전", v1: q2, feedback: null, v2: null };
             } else {
                  currentUserJourney.steps['post-read-2'] = { ...(currentUserJourney.steps['post-read-2'] || {}), v2: q2, title: "생각의 변화/발전" };
@@ -379,7 +375,6 @@ export async function handlePostReadSubmit() {
         }
         if (q3.trim() !== "") {
             if (!isRevision) {
-                promises.push(saveActivity("post-read", q3, { ...details, sub_stage: "opinion", title: "주제에 대한 나의 생각" }));
                 currentUserJourney.steps['post-read-3'] = { title: "주제에 대한 나의 생각", v1: q3, feedback: null, v2: null };
             } else {
                 currentUserJourney.steps['post-read-3'] = { ...(currentUserJourney.steps['post-read-3'] || {}), v2: q3, title: "주제에 대한 나의 생각" };
@@ -429,13 +424,14 @@ export async function handleGenerateContent(practice=false) {
         }
     }
 
-    showLoading("AI가 글을 만들고 있어요...");
+    showLoading("읽을 글을 준비하고 있어요.");
 
     try {
-        const textData = practice ? {
+        const example = {
             title:'비가 그친 뒤에도 숲에서 빗소리가 나는 까닭',
             body:'비가 그쳤어요. 운동장에는 햇볕이 드는데 숲에서는 아직도 빗방울 떨어지는 소리가 나요. 숲 위에서만 비가 오는 걸까요?\n\n비가 내리면 먼저 나뭇잎이 물방울을 받아요. 일부는 줄기를 따라 흐르고 일부는 잎 위에 머물지요. 비가 멎어도 잎 위의 물방울은 한동안 남아요.\n\n바람이 잎을 흔들면 물방울이 낮은 잎으로 떨어져요. 다른 물방울과 만나 무거워지면 땅까지 떨어져요. 그래서 숲에서는 비가 그친 뒤에도 한동안 빗소리를 들을 수 있답니다.'
-        } : await generateText(type, topic);
+        };
+        const textData=practice?example:(await generateText(type,topic,difficulty)||example);
 
         // 랜덤 ID 생성
         const newArticleId = 'article_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -443,15 +439,15 @@ export async function handleGenerateContent(practice=false) {
 
         setCurrentArticleData({ 
             ...textData, 
-            type, 
-            difficulty, 
+            type:textData===example?"설명하는 글":type,
+            difficulty:textData===example?"하":difficulty, 
             id: newArticleId 
         });
 
         setCurrentUserJourney({
             articleTitle: textData.title,
             articleBody: textData.body,
-            articleType: type,
+            articleType: currentArticleData.type,
             steps: {} 
         });
 
@@ -468,4 +464,3 @@ export async function handleGenerateContent(practice=false) {
         showView("config-view");
     }
 }
-

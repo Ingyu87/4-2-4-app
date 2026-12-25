@@ -1,5 +1,6 @@
+import {escapeText} from './format.js'
 import { currentUserJourney, currentArticleData, feedbackQueue, isFeedbackRunning, setFeedbackQueue, setIsFeedbackRunning } from './config.js';
-import { getAIFeedback } from './api.js';
+import { batchFeedback,local } from './api.js';
 import { saveStateToLocal } from './storage.js';
 import { saveActivity } from './activities.js';
 import { showModal, showLoading, hideLoading } from './ui.js';
@@ -24,20 +25,20 @@ export function buildFeedbackSummaryView() {
             html += `
                 <div class="bg-white p-5 rounded-2xl shadow-lg mb-6">
                     <div class="flex justify-between items-center mb-2">
-                        <h3 class="text-xl font-bold text-gray-800">${step.title}</h3>
+                        <h3 class="text-xl font-bold text-gray-800">${escapeText(step.title)}</h3>
                         <button class="btn-edit-step px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-full hover:bg-gray-200 text-sm" data-edit-step="${step.editStep}" data-step-key="${step.stepKey}">수정하기</button>
                     </div>
                     <p class="report-question">"특별히 이해하기 어려운 부분 없음"을 선택했습니다.</p>
                 </div>
             `;
         } else if (step.v1) {
-            const v1_text = step.v1.replace(/\n/g, '<br>');
-            const v2_html = step.v2 ? `<div class="report-revision"><b>수정한 내용 (v2):</b> ${step.v2.replace(/\n/g, '<br>')}</div>` : '';
+            const v1_text = escapeText(step.v1).replace(/\n/g, '<br>');
+            const v2_html = step.v2 ? `<div class="report-revision"><b>수정한 내용 (v2):</b> ${escapeText(step.v2).replace(/\n/g, '<br>')}</div>` : '';
             
             // 피드백을 파싱하여 구조화된 형식으로 표시
             let feedback_html = '';
             if (step.feedback) {
-                const feedbackText = step.feedback.replace(/\n/g, '<br>');
+                const feedbackText = escapeText(step.feedback).replace(/\n/g, '<br>');
                 // **활동 분석:**와 **개선 제안:** 형식만 강조 표시 (평가 섹션 제거)
                 const formattedFeedback = feedbackText
                     .replace(/\*\*평가:\*\*/g, '') // 평가 섹션 제거
@@ -53,7 +54,7 @@ export function buildFeedbackSummaryView() {
             html += `
                 <div class="bg-white p-6 rounded-2xl shadow-lg mb-6 border-2 border-gray-100">
                     <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-xl font-bold text-gray-800">${step.title}</h3>
+                        <h3 class="text-xl font-bold text-gray-800">${escapeText(step.title)}</h3>
                         <button class="btn-edit-step px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-full hover:bg-gray-200 text-sm" data-edit-step="${step.editStep}" data-step-key="${step.stepKey}">수정하기</button>
                     </div>
                     <div class="report-question mb-4">
@@ -99,7 +100,7 @@ export function buildFeedbackSummaryView() {
     if (needsFeedback && allRequiredStepsCompleted) {
         feedbackBtn.classList.remove("hidden");
         feedbackBtn.disabled = false;
-        feedbackBtn.innerHTML = "🤖 AI 피드백 한번에 받기";
+        feedbackBtn.textContent = local()?'스스로 점검하기':'질문과 답을 보내 AI 피드백 받기';
         feedbackBtn.classList.remove("opacity-50", "cursor-not-allowed");
     } else if (!allRequiredStepsCompleted) {
         feedbackBtn.classList.remove("hidden");
@@ -115,7 +116,7 @@ export function buildFeedbackSummaryView() {
 export async function handleGetAllFeedback() {
     const feedbackBtn = document.getElementById("feedback-get-all-button");
     feedbackBtn.disabled = true;
-    feedbackBtn.innerHTML = `<div class="spinner !w-6 !h-6 inline-block mr-2"></div> 피드백 생성 중... (1/?)`;
+    feedbackBtn.innerHTML = `<div class="spinner !w-6 !h-6 inline-block mr-2"></div> 읽기 활동을 살펴보고 있어요.`;
 
     const newFeedbackQueue = [];
     const journey = currentUserJourney;
@@ -142,30 +143,10 @@ export async function handleGetAllFeedback() {
     }
 
     setIsFeedbackRunning(true);
-    let totalJobs = newFeedbackQueue.length;
-    let jobsDone = 0;
-
-    for (const job of newFeedbackQueue) {
-        jobsDone++;
-        feedbackBtn.innerHTML = `<div class="spinner !w-6 !h-6 inline-block mr-2"></div> 피드백 생성 중... (${jobsDone}/${totalJobs})`;
-        
-        try {
-            const feedback = await getAIFeedback(job.v1, job.stage, currentArticleData.type);
-            
-            currentUserJourney.steps[job.key].feedback = feedback;
-            
-            // 피드백이 업데이트되면 buildFeedbackSummaryView를 호출하여 전체 화면을 다시 렌더링
-            // placeholder는 buildFeedbackSummaryView에서 처리됨
-
-        } catch (error) {
-            console.error("AI 피드백 오류:", job.key, error);
-            const placeholder = document.getElementById(`feedback-placeholder-${job.key}`);
-            if (placeholder) {
-                placeholder.innerHTML = `<span class="text-red-500">피드백 생성에 실패했습니다.</span>`;
-            }
-        }
-    }
-
+    try {
+        const notes=await batchFeedback(newFeedbackQueue,currentArticleData.type);
+        newFeedbackQueue.forEach((job,i)=>{journey.steps[job.key].feedback=notes[i]})
+    }catch(e){showModal("내 글 확인하기", "작성한 글은 그대로 있어요. 이름과 연락처를 지웠는지 확인하고, 글을 다시 읽으며 근거를 찾아보세요.")}
     setIsFeedbackRunning(false);
     saveStateToLocal('step-7-feedback-summary');
     
@@ -181,7 +162,7 @@ export async function handleGetAllFeedback() {
         feedbackBtn.classList.add("hidden");
     } else {
         feedbackBtn.disabled = false;
-        feedbackBtn.innerHTML = "🤖 AI 피드백 한번에 받기";
+        feedbackBtn.textContent = local()?'스스로 점검하기':'질문과 답을 보내 AI 피드백 받기';
     }
 }
 
@@ -219,7 +200,7 @@ export function handleEditStep(stepId, stepKey) {
             ? "글을 읽으며 중심 내용이나 새롭게 알게 된 사실에 대해 질문을 만들어 보세요."
             : "글을 읽으며 글쓴이의 의견이나 그 이유가 적절한지 질문을 만들어 보세요.";
         
-        const articleBody = article.body ? article.body.split('\n\n').map(p => `<p>${p}</p>`).join('') : '';
+        const articleBody = article.body ? article.body.split('\n\n').map(p => `<p>${escapeText(p)}</p>`).join('') : '';
         
         // 저장된 질문들을 HTML로 생성
         let questionsHtml = '';
@@ -639,4 +620,3 @@ export async function handleEditSave(stepKey) {
     
     document.getElementById("edit-modal").classList.add("hidden");
 }
-
