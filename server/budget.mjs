@@ -19,6 +19,6 @@ export function tier(body,image=false){
   if(body.model!=='gpt-image-2'||body.size!=='1024x1024'||body.quality!=='low'||(body.n??1)!==1||n>16500)throw Error('budget')
   return 'image'
  }
- if(body.model!=='gpt-4.1-mini'||n>170000||!Number.isInteger(body.max_output_tokens)||body.max_output_tokens>4000)throw Error('budget')
+ if(body.model!=='gpt-4.1-mini'||n>170000||!Number.isInteger(body.max_output_tokens)||(body.max_output_tokens??0)<1||body.max_output_tokens>4000)throw Error('budget')
  return n<=20000?'short':'long'
 }

@@ -172,3 +172,29 @@ body .view:not(#login-view){padding:clamp(8px,1.1vw,20px)}
 #login-view #login-button{margin-top:12px;min-height:48px;font-size:18px}
 #config-view>div>div{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Cover art */
+.garden-book{position:relative;display:block;overflow:hidden;container-type:size;pointer-events:none}
+.garden-book::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;width:max(100cqw,150cqh);aspect-ratio:3/2;background:url("/art/storybook.webp") 99.6% 0.4%/202% 202% no-repeat}
+
+#login-view .reading-cover{isolation:isolate;position:relative;justify-content:flex-end;overflow:hidden;--book-pad:clamp(16px,2vw,38px);padding:0 var(--book-pad) clamp(25px,4dvh,68px);background:#fff7da}
+#login-view .garden-book{width:calc(100% + 2 * var(--book-pad));flex:1 1 0;min-height:clamp(230px,40dvh,600px);margin-bottom:clamp(20px,3dvh,42px)}
+#login-view .garden-book::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#fff7da 0%,transparent 12%)}
+#login-view .reading-cover h1{font-family:"Batang","Nanum Myeongjo",serif;color:#164735;letter-spacing:-.045em;margin:0 0 10px}
+#login-view .reading-cover p{margin:0;color:#305a39}
+#login-view .reading-cover ul{margin-top:16px}
+#login-view .reading-cover li{border-bottom:3px solid #df9c40}
+#login-view .reading-cover li:nth-child(2){border-color:#5a9e76}
+#login-view .reading-cover li:last-child{border-color:#6987b3}
+#login-view>div>.space-y-6{background:linear-gradient(140deg,#fffffa,#f4f9f1)}
+#login-view .bg-blue-50{background:#eaf3e5;border-color:#507d42}
+#login-view #login-button{background:#245b46;box-shadow:0 4px 0 #133b31}
+#login-view #login-button:hover{background:#22654e}
+@media(max-width:760px){
+#login-view .reading-cover{--book-pad:12px;padding-bottom:14px}
+#login-view .garden-book{min-height:clamp(134px,24dvh,275px);margin-bottom:6px}
+#login-view .reading-cover h1{margin-bottom:6px}
+#login-view .reading-cover p{font-size:14px}
+#login-view .reading-cover ul{margin-top:3px}
+}
+@media(min-width:761px) and (max-aspect-ratio:6/5){#login-view>div{grid-template-columns:1fr;grid-template-rows:1fr auto}#login-view .garden-book{min-height:30dvh}#login-view>div>.space-y-6{padding:24px 4vw}}
