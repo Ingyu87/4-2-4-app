@@ -4,7 +4,7 @@ export async function reserveAI(kind,pass="") {
  const secret=process.env.CLASSROOM_BUDGET_SECRET?.trim()
  if(!secret||secret.length!==64||!['short','long','image'].includes(kind))throw Error('budget')
  if(pass&&!/^cl1\.[0-9a-f]{24}\.[0-9a-f]{24}\.\d{13}\.\d{13}\.[0-9a-f]{64}$/.test(pass))throw Error('lesson')
- const stamp=Date.now(),raw='v2|'+kind+'|'+stamp+'|'+randomBytes(16).toString('hex')+'|'+(pass||'-')
+ const stamp=Date.now(),raw='v3|'+kind+'|'+stamp+'|'+randomBytes(16).toString('hex')+ '|'+(pass||'-')+'|reading|s'
  const sign=s=>createHmac('sha256',secret).update(s).digest('hex')
  const r=await fetch('https://learncompass2.vercel.app/api/ai-budget',{
    method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),
